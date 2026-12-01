@@ -11,8 +11,8 @@ options:
 settings:
   base:
     SWIFT_VERSION: "6.0"
-    MARKETING_VERSION: "1.1"
-    CURRENT_PROJECT_VERSION: "4"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "5"
     # Signing: automatic, with this team. To build under your own Apple ID, change the team here
     # (or in Xcode → Signing & Capabilities) and give all three bundle IDs your own prefix.
     DEVELOPMENT_TEAM: W5865W9Y8M
@@ -36,6 +36,9 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: dev.gyoza.converttodocument
         PRODUCT_NAME: ConvertToDocument
         INFOPLIST_KEY_CFBundleDisplayName: Convert to Document
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.productivity
+        # Export compliance: the app uses no encryption beyond what iOS provides.
+        INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES

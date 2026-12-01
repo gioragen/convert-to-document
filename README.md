@@ -19,7 +19,7 @@ iOS share-sheet action that turns existing photos into a scanned PDF, like the F
 3. A small sheet shows progress ("Converting 2 of 5…"). Each photo becomes one page; the page is found, flattened, straightened and cleaned up.
 4. The PDF opens in Quick Look, the same viewer Files and Mail use. Scroll through it, then:
    - **Share** (bottom right) → **Save to Files**, Print, Mail, Messages, or any other app. The file is named like `Scan 2026-12-01 at 15.04.pdf`.
-   - **Markup** (bottom left) to draw, highlight or sign. Tapping **✓** saves the markup and closes the viewer, then the Files save dialog opens so the marked-up PDF isn't lost. Cancel there to discard it.
+   - **Markup** (bottom left) to draw, highlight or sign. Tapping **✓** saves the markup and closes the viewer. The marked-up PDF is then saved to your Settings folder, or the Files save dialog opens so it isn't lost (Cancel there discards it).
    - **×** closes without saving.
 
 If **Convert to Document** isn't in the list, scroll to the bottom of the share sheet → **Edit Actions…** → add it to **Favorites**.
@@ -54,34 +54,42 @@ How it works: the app and the extension share the settings through an **App Grou
 
 ## Why an app at all
 
-iOS has no built-in way to do this to a photo you already took. Apple's document scanner (`VNDocumentCameraViewController`, and the Files "Scan Document" Shortcuts action) only works with the live camera and takes no image input. Shortcuts has no deskew or page-detection action, and apps can't create a Shortcut for you.
+iOS has no built-in way to do this to a photo you already took: Apple's document scanner only works with the live camera.
 
-So the app is an install-and-forget host for an **Action Extension**: the share-sheet action itself. Extensions have to ship inside an app; the app's own screen only explains how to use it and offers a test bench.
+So the app is an install-and-forget host for an **Action Extension**: the share-sheet action itself. Extensions have to ship inside an app. The app's own screen just shows where the action is and opens Settings.
+
+<p align="center">
+  <img src="docs/images/app-home-light.jpg" width="240" alt="App main screen, light mode">
+  &nbsp;
+  <img src="docs/images/app-home-dark.jpg" width="240" alt="App main screen, dark mode">
+</p>
+
+The app and the share action run on iPhone and iPad (portrait and landscape). On iPad, the share action opens as a sheet over the host app, and its preview, share sheet, Files dialog and "Saved to" card all appear inside that sheet.
+
+<p align="center">
+  <img src="docs/images/ipad-home-portrait-light.jpg" width="220" alt="iPad main screen, portrait">
+  &nbsp;
+  <img src="docs/images/ipad-home-landscape-light.jpg" width="300" alt="iPad main screen, landscape">
+  &nbsp;
+  <img src="docs/images/ipad-settings-landscape.jpg" width="300" alt="iPad Settings sheet, landscape">
+</p>
 
 ## What's inside
 
 | Piece | Where | What it does |
 |---|---|---|
 | **Share action** (Action Extension) | `ConvertToDocumentAction/` | Images only, 1–20. Copies each shared photo to a temp file, processes one at a time, builds one PDF, shows it full screen in `QLPreviewController` (share, print, save, Markup), deletes its temp files when the viewer closes, then finishes. Shows a clear error instead of silently closing. |
-| **Rectifier** | `Shared/DocumentRectifier.swift` | Vision document segmentation → `CIPerspectiveCorrection` → `CIDocumentEnhancer` → JPEG. Shared by the app and the extension. |
+| **Rectifier** | `Shared/DocumentRectifier.swift` | Vision document segmentation → `CIPerspectiveCorrection` → `CIDocumentEnhancer` → JPEG. |
 | **PDF builder** | `Shared/ScanPDFWriter.swift` | One page per image, streamed to disk. JPEG bytes are embedded as-is (no re-compression). Pages keep the photo's aspect ratio with an 842 pt (A4) long edge. |
-| **App** | `ConvertToDocument/` | One screen: how to use the share action, **Try it on a photo** (before/after with the detected outline), and the optional Shortcuts route. |
-| **Shortcuts action** (secondary) | `ConvertToDocument/Intents/` | **Rectify Document** App Intent, for automations. See [docs/SHORTCUT.md](docs/SHORTCUT.md). |
-
-<p align="center">
-  <img src="docs/images/app-home.jpg" width="240" alt="App main screen">
-  &nbsp;
-  <img src="docs/images/screenshot-before.jpg" width="240" alt="Test mode: original photo with the detected page outlined">
-  &nbsp;
-  <img src="docs/images/screenshot-after.jpg" width="240" alt="Test mode: the flattened, cleaned-up page">
-</p>
+| **Settings** | `Shared/ScanSettings.swift`, `ConvertToDocument/App/SettingsView.swift` | The two settings above, shared through the App Group. |
+| **App** | `ConvertToDocument/` | One screen: a screenshot of the share sheet with the action highlighted, a hint about **Edit Actions…**, and the Settings gear. The screenshot is made by `tools/make-share-row-image.swift`. |
 
 ## Build and install
 
 ### Requirements
 
 - A Mac with **Xcode 16 or newer** (developed with Xcode 26.6).
-- An iPhone or iPad on **iOS 18 or newer**.
+- An iPhone or iPad on **iOS 18 or newer** (the app is universal).
 - A **paid Apple Developer Program** membership. The settings are shared through an App Group, and free (Personal Team) accounts can't use App Groups. Team `W5865W9Y8M` is a paid team: automatic signing registered the group, and its profiles are valid for a year.
 - Optional: [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`), only if you change `project.yml` or add/remove files.
 
@@ -99,6 +107,16 @@ So the app is an install-and-forget host for an **Action Extension**: the share-
 
 Development builds signed with a paid team stay installable for the life of the provisioning profile (1 year). With a **free Apple ID** the build fails, because free accounts can't use App Groups. Removing the App Group would make it build again, but the share action would then ignore the app's Settings. If you did that, installs would also expire after **7 days**, and free accounts are limited to 3 sideloaded apps per device.
 
+### App Store readiness
+
+The project is set up for submission (signing and upload are done separately):
+
+- Version **1.0**, build number from `CURRENT_PROJECT_VERSION` in `project.yml`. The extension inherits both, and its version must match the app's.
+- `ITSAppUsesNonExemptEncryption = NO` (no export-compliance questions), category Productivity.
+- `PrivacyInfo.xcprivacy` in the app and the extension: no tracking, no data collected. Required-reason APIs declared: `UserDefaults` (`CA92.1`, `1C8F.1` for the App Group), plus file timestamps in the extension (`C617.1`, for the modification date of its own temp PDF).
+- App icon: 1024 × 1024, no alpha, display name "Convert to Document".
+- Photos never leave the device, and the app has no network code. For App Store Connect's privacy questionnaire, choose "Data Not Collected".
+
 ### Build and test from the command line
 
 ```bash
@@ -110,7 +128,7 @@ xcodebuild test \
 
 Use any installed simulator name (`xcrun simctl list devices available`). After editing `project.yml`, regenerate the project with `xcodegen generate`. `project.yml` is the source of truth; the checked-in `.xcodeproj` is generated from it.
 
-### Try it in the Simulator
+### Running it in the Simulator
 
 ```bash
 xcrun simctl addmedia booted docs/images/sample-photo.jpg
@@ -144,25 +162,24 @@ The Simulator doesn't enforce the limit, and device accounting (GPU memory espec
 
 ## How the page detection works
 
-1. **Load upright and bounded.** The app's test mode uses ImageIO's thumbnail path (`kCGImageSourceCreateThumbnailWithTransform`) to apply EXIF orientation and downsample in one call. The extension uses the leaner path described above. Either way, Vision and Core Image see the same frame; mixing frames is the classic cause of corners rotated 90° from the page.
+1. **Load small, keep the orientation straight.** The photo is decoded at a power-of-two scale (above), and its EXIF orientation goes to both Vision and Core Image, so they see the same frame. Mixing frames is the classic cause of corners rotated 90° from the page.
 2. **Detect.** `DetectDocumentSegmentationRequest` (Swift Vision API), falling back to `VNDetectDocumentSegmentationRequest` if it throws. Results below 0.5 confidence, non-convex, or smaller than 4% of the frame count as "no page".
-3. **Map corners.** Vision returns normalized points with a **lower-left** origin. Core Image is also lower-left, so mapping to pixels is a scale (plus the extent's origin) with **no y-flip**. Only the SwiftUI overlay (top-left origin) flips y. Unit tests pin down both mappings.
+3. **Map corners.** Vision returns normalized points with a **lower-left** origin. Core Image is also lower-left, so mapping to pixels is a scale (plus the extent's origin) with **no y-flip**. Unit tests pin this down.
 4. **Correct and enhance.** `CIPerspectiveCorrection` → `CIDocumentEnhancer` → JPEG (sRGB, quality 0.85). Core Image keeps its default half-float working format: with 8-bit intermediates the enhancer leaves paper visibly grey (a test guards this).
 
 ```
-ConvertToDocument/         App: main screen, "Try it" test mode, App Intent (Shortcuts)
-ConvertToDocumentAction/   Share extension: ActionViewController, ScanConverter, progress UI
-Shared/                    DocumentRectifier, ScanPDFWriter, shared asset catalog (both targets)
-ConvertToDocumentTests/    Corner math, loading/orientation, memory policy, end-to-end, PDF builder
-docs/SHORTCUT.md           Optional: using Rectify Document in Shortcuts
-tools/                     Sample-photo and app-icon generators
+ConvertToDocument/         App: main screen, Settings, privacy manifest
+ConvertToDocumentAction/   Share extension: ActionViewController, ScanConverter, progress UI, privacy manifest
+Shared/                    DocumentRectifier, ScanPDFWriter, ScanSettings, shared asset catalog (both targets)
+ConvertToDocumentTests/    Corner math, loading/orientation, memory policy, end-to-end, PDF builder, settings
+tools/                     Sample-photo, app-icon and share-sheet-screenshot generators
 project.yml                XcodeGen spec
 ```
 
 ## Limitations
 
 - **Not pixel-identical to Apple's camera scanner.** Its filters are private; `CIDocumentEnhancer` is the public equivalent and gets close.
-- **No manual corner adjustment in v1.** If detection misses, the photo goes into the PDF unchanged. Use the app's **Try it on a photo** to see what was detected.
+- **No manual corner adjustment in v1.** If detection misses, the photo goes into the PDF unchanged.
 - **Resolution is capped for memory.** A 12 MP photo is processed at 2016 px, so a page that fills most of the frame comes out around 140–170 dpi at A4 size. That's sharp for normal text, but not archival quality.
 - One page per photo. Two-page spreads aren't split.
 - At most 20 photos per share. With more, iOS doesn't offer the action.
