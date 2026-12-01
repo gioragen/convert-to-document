@@ -61,8 +61,8 @@ private struct HowToUseCard: View {
               detail: "In **Photos** or **Files**, pick one photo of a page, or up to 20."),
         .init(id: 2, symbol: "square.and.arrow.up", title: "Share → **Convert to Document**",
               detail: "It's in the list of actions below the apps. Each photo becomes one straightened page."),
-        .init(id: 3, symbol: "folder", title: "Choose where to save",
-              detail: "Pick a folder in the Files sheet. The PDF is named like **Scan 2026-12-01 at 15.04**."),
+        .init(id: 3, symbol: "doc.richtext", title: "Check the PDF, then share or save",
+              detail: "It opens in the PDF viewer. Use **Share** to save to Files, print, mail or mark it up. It's named like **Scan 2026-12-01 at 15.04**."),
     ]
 
     var body: some View {

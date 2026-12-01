@@ -1,13 +1,15 @@
 # Convert to Document
 
-iOS share-sheet action that turns existing photos into a scanned PDF, like the Files/Notes camera scanner does, then opens the Files "where to save" dialog. Nothing to set up: install the app, then share photos and tap **Convert to Document**.
+iOS share-sheet action that turns existing photos into a scanned PDF, like the Files/Notes camera scanner does, and opens it in the system PDF viewer so you can check it, mark it up, and then save or share it. Nothing to set up: install the app, then share photos and tap **Convert to Document**.
 
 <p align="center">
   <img src="docs/images/share-sheet-row.jpg" width="240" alt="Share sheet with the Convert to Document action">
   &nbsp;
   <img src="docs/images/share-progress.jpg" width="240" alt="Progress sheet: Converting 2 of 5">
   &nbsp;
-  <img src="docs/images/share-save-picker.jpg" width="240" alt="Files save dialog with the PDF named Scan 2026-12-01 at 16.34">
+  <img src="docs/images/share-preview.jpg" width="240" alt="The finished PDF in the Quick Look viewer">
+  &nbsp;
+  <img src="docs/images/share-preview-share-sheet.jpg" width="240" alt="Quick Look's share sheet with Copy, Print and Save to Files">
 </p>
 
 ## How it works for you
@@ -15,7 +17,10 @@ iOS share-sheet action that turns existing photos into a scanned PDF, like the F
 1. In **Photos** or **Files**, select one photo of a page, or up to 20.
 2. **Share** → **Convert to Document** (in the list of actions below the app icons).
 3. A small sheet shows progress ("Converting 2 of 5…"). Each photo becomes one page; the page is found, flattened, straightened and cleaned up.
-4. The Files save dialog opens. Pick a folder. The PDF is named like `Scan 2026-12-01 at 15.04.pdf`.
+4. The PDF opens in Quick Look, the same viewer Files and Mail use. Scroll through it, then:
+   - **Share** (bottom right) → **Save to Files**, Print, Mail, Messages, or any other app. The file is named like `Scan 2026-12-01 at 15.04.pdf`.
+   - **Markup** (bottom left) to draw, highlight or sign. Tapping **✓** saves the markup and closes the viewer, then the Files save dialog opens so the marked-up PDF isn't lost. Cancel there to discard it.
+   - **×** closes without saving.
 
 If **Convert to Document** isn't in the list, scroll to the bottom of the share sheet → **Edit Actions…** → add it to **Favorites**.
 
@@ -31,7 +36,7 @@ So the app is an install-and-forget host for an **Action Extension**: the share-
 
 | Piece | Where | What it does |
 |---|---|---|
-| **Share action** (Action Extension) | `ConvertToDocumentAction/` | Images only, 1–20. Copies each shared photo to a temp file, processes one at a time, builds one PDF, presents `UIDocumentPickerViewController(forExporting:asCopy:)`, deletes its temp files, then finishes. Shows a clear error instead of silently closing. |
+| **Share action** (Action Extension) | `ConvertToDocumentAction/` | Images only, 1–20. Copies each shared photo to a temp file, processes one at a time, builds one PDF, shows it full screen in `QLPreviewController` (share, print, save, Markup), deletes its temp files when the viewer closes, then finishes. Shows a clear error instead of silently closing. |
 | **Rectifier** | `Shared/DocumentRectifier.swift` | Vision document segmentation → `CIPerspectiveCorrection` → `CIDocumentEnhancer` → JPEG. Shared by the app and the extension. |
 | **PDF builder** | `Shared/ScanPDFWriter.swift` | One page per image, streamed to disk. JPEG bytes are embedded as-is (no re-compression). Pages keep the photo's aspect ratio with an 842 pt (A4) long edge. |
 | **App** | `ConvertToDocument/` | One screen: how to use the share action, **Try it on a photo** (before/after with the detected outline), and the optional Shortcuts route. |
@@ -99,7 +104,8 @@ Action extensions are killed above roughly **120 MB**. The pipeline is built aro
 - **Decode small, at a power-of-two scale.** JPEG and HEIC decoders can scale by ½, ¼ or ⅛ while decoding at almost no cost. Any other ratio first decodes the full-size bitmap (48 MB for 12 MP, ~98 MB for 24 MP). So the output long edge is the photo's long edge halved until it fits 3000 px: 12 MP → 2016 px, 24 MP → 2856 px, 48 MP → 2016 px.
 - **One bitmap per page.** The extension decodes unrotated (`kCGImageSourceSubsampleFactor`), passes the EXIF orientation to Vision, and lets Core Image rotate lazily with `oriented(_:)`, instead of baking a second rotated copy.
 - **One page at a time**, inside `autoreleasepool`, rendered straight to JPEG and appended to the PDF on disk.
-- **No leftovers.** Temp files are deleted after save or cancel; if iOS kills the extension mid-share, the next run removes what's left.
+- **No leftovers.** Temp files are deleted when the viewer closes; if iOS kills the extension mid-share, the next run removes what's left.
+- **Quick Look and its share sheet run out of process.** The viewer (`QuickLookUIExtension`), the share sheet and the Files picker are separate system processes, so they don't add to the extension's footprint. Measured: a 5-photo PDF → Share → Save to Files peaked at 79 MB for the extension.
 - **Safety net on device:** before each page, `os_proc_available_memory()` is checked. With less than 80 MB of headroom, that page is decoded smaller.
 
 Measured in the Simulator (kernel peak footprint of the extension process, Debug build, 7 photos: five 12 MP JPEGs plus one 24 MP JPEG and one 24 MP HEIC):

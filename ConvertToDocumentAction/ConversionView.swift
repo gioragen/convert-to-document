@@ -5,7 +5,8 @@ final class ConversionModel {
     enum Phase: Equatable {
         case preparing(total: Int)
         case converting(current: Int, total: Int)
-        case choosingDestination(pages: Int)
+        case ready(pages: Int)
+        case savingMarkup
         case failed(String)
     }
 
@@ -59,7 +60,7 @@ private struct ProgressCard: View {
 
     var body: some View {
         VStack(spacing: 18) {
-            Image(systemName: phase.isWaitingForUser ? "folder" : "doc.viewfinder")
+            Image(systemName: phase.isWaitingForUser ? "doc.richtext" : "doc.viewfinder")
                 .font(.system(size: 30, weight: .medium))
                 .foregroundStyle(.white)
                 .frame(width: 60, height: 60)
@@ -103,7 +104,8 @@ extension ConversionModel.Phase {
         case .preparing: "Getting photos…"
         case .converting(let current, let total) where total > 1: "Converting \(current) of \(total)…"
         case .converting: "Converting…"
-        case .choosingDestination: "Choose where to save"
+        case .ready: "Opening your PDF…"
+        case .savingMarkup: "Save your marked-up PDF"
         case .failed: ""
         }
     }
@@ -111,7 +113,8 @@ extension ConversionModel.Phase {
     var subtitle: String {
         switch self {
         case .preparing, .converting: "Finding each page and straightening it."
-        case .choosingDestination(let pages): pages == 1 ? "Your 1-page PDF is ready." : "Your \(pages)-page PDF is ready."
+        case .ready(let pages): pages == 1 ? "Your 1-page PDF is ready." : "Your \(pages)-page PDF is ready."
+        case .savingMarkup: "Choose where to keep it, or cancel to discard the markup."
         case .failed: ""
         }
     }
@@ -130,8 +133,10 @@ extension ConversionModel.Phase {
     }
 
     var isWaitingForUser: Bool {
-        if case .choosingDestination = self { return true }
-        return false
+        switch self {
+        case .ready, .savingMarkup: return true
+        default: return false
+        }
     }
 }
 
