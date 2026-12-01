@@ -64,6 +64,16 @@ So the app is an install-and-forget host for an **Action Extension**: the share-
   <img src="docs/images/app-home-dark.jpg" width="240" alt="App main screen, dark mode">
 </p>
 
+The app and the share action run on iPhone and iPad (portrait and landscape). On iPad, the share action opens as a sheet over the host app, and its preview, share sheet, Files dialog and "Saved to" card all appear inside that sheet.
+
+<p align="center">
+  <img src="docs/images/ipad-home-portrait-light.jpg" width="220" alt="iPad main screen, portrait">
+  &nbsp;
+  <img src="docs/images/ipad-home-landscape-light.jpg" width="300" alt="iPad main screen, landscape">
+  &nbsp;
+  <img src="docs/images/ipad-settings-landscape.jpg" width="300" alt="iPad Settings sheet, landscape">
+</p>
+
 ## What's inside
 
 | Piece | Where | What it does |
@@ -79,7 +89,7 @@ So the app is an install-and-forget host for an **Action Extension**: the share-
 ### Requirements
 
 - A Mac with **Xcode 16 or newer** (developed with Xcode 26.6).
-- An iPhone or iPad on **iOS 18 or newer**.
+- An iPhone or iPad on **iOS 18 or newer** (the app is universal).
 - A **paid Apple Developer Program** membership. The settings are shared through an App Group, and free (Personal Team) accounts can't use App Groups. Team `W5865W9Y8M` is a paid team: automatic signing registered the group, and its profiles are valid for a year.
 - Optional: [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`), only if you change `project.yml` or add/remove files.
 
