@@ -1,8 +1,8 @@
-# Build the "Convert to Document" Shortcut
+# Optional: use Rectify Document in Shortcuts
 
-You build this once. Afterwards: select photos → **Share** → **Convert to Document** → pick a folder → done.
+**You don't need this to convert photos.** The app installs a share-sheet action: select photos → **Share** → **Convert to Document** → pick a folder. See the [README](../README.md#how-it-works-for-you).
 
-The app supplies a single action, **Rectify Document**. Everything else is standard Shortcuts actions, so you get the system's own PDF builder and the Files "where to save" sheet.
+The app also provides a Shortcuts action, **Rectify Document**: images in, flattened and cleaned-up page images (JPEG) out. Use it when you want automation or extra steps, such as a different file name, or saving to the same folder every time without being asked. One example:
 
 ```
 Receive Images from Share Sheet
@@ -22,7 +22,7 @@ Written against iOS 18 Shortcuts. Exact labels can shift slightly between iOS ve
 
 1. **Create the shortcut**
    Open **Shortcuts** → **Shortcuts** tab → **+** (top right).
-   Tap the title at the top (**New Shortcut**) → **Rename** → type `Convert to Document`.
+   Tap the title at the top (**New Shortcut**) → **Rename** → pick a name that differs from the built-in action, e.g. `Scan to PDF`.
    *(Optional: tap the title again → **Choose Icon** → pick the document glyph.)*
 
 2. **Show it in the share sheet**
@@ -52,7 +52,7 @@ Written against iOS 18 Shortcuts. Exact labels can shift slightly between iOS ve
 ## Use it
 
 1. In **Photos** (or Files), select one or more photos of documents.
-2. **Share** → scroll the action list → **Convert to Document**.
+2. **Share** → scroll the action list → your shortcut's name.
    *(Not listed? At the bottom of the share sheet tap **Edit Actions…** and add it to Favorites.)*
 3. The first run asks for permission to share the photos with the shortcut — allow it.
 4. Pick a folder in the Files sheet → **Save** (or **Open**, depending on iOS version).
