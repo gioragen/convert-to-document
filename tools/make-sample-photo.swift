@@ -1,4 +1,4 @@
-// Generates a synthetic "photo of a document" for testing Rectify Document.
+// Generates a synthetic "photo of a document" for testing the share action.
 //
 //   swift tools/make-sample-photo.swift docs/images/sample-photo.jpg
 //

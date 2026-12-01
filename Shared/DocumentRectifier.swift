@@ -6,7 +6,7 @@ import ImageIO
 import UniformTypeIdentifiers
 import Vision
 
-// Core processing for "Rectify Document": find the page in a photo, flatten it, clean it up.
+// Core processing for the share action: find the page in a photo, flatten it, clean it up.
 //
 // Pipeline:
 //   1. Load with ImageIO, applying the EXIF orientation and downsampling in one step
@@ -26,7 +26,7 @@ import Vision
 /// - **Vision** reports points normalized to 0...1 with the origin at the **lower-left**.
 /// - **Core Image** works in pixels, also with the origin at the **lower-left**. So going from Vision to
 ///   Core Image is a scale (and an offset by the image extent's origin), with **no y-flip**.
-/// - **UIKit / SwiftUI** draw with the origin at the **top-left**. Only that mapping flips y.
+/// - **UIKit / SwiftUI** draw with the origin at the **top-left**; mapping there would flip y.
 ///
 /// "Top" and "bottom" in the corner names always mean the page as the viewer sees it, whatever the space.
 struct DocumentQuad: Equatable, Sendable {
@@ -49,15 +49,6 @@ struct DocumentQuad: Equatable, Sendable {
                             bottomRight: map(bottomRight), bottomLeft: map(bottomLeft))
     }
 
-    /// Maps a normalized, lower-left-origin quad (Vision) into top-left-origin points for a view of `size`
-    /// (UIKit / SwiftUI). This is the one mapping that flips y.
-    func inTopLeftSpace(size: CGSize) -> DocumentQuad {
-        func map(_ p: CGPoint) -> CGPoint {
-            CGPoint(x: p.x * size.width, y: (1 - p.y) * size.height)
-        }
-        return DocumentQuad(topLeft: map(topLeft), topRight: map(topRight),
-                            bottomRight: map(bottomRight), bottomLeft: map(bottomLeft))
-    }
 
     /// Area enclosed by the quad (shoelace formula), in the quad's own units.
     var area: CGFloat {
@@ -144,15 +135,11 @@ final class DocumentRectifier: @unchecked Sendable {
         self.context = CIContext(options: [.cacheIntermediates: false])
     }
 
-    // MARK: Full pipeline
+    // MARK: Full pipeline (in memory)
 
-    /// Runs the whole pipeline on encoded image data (JPEG, HEIC, PNG, …).
-    func process(imageData: Data) async throws -> RectificationResult {
-        let source = try loadUpright(imageData: imageData)
-        return try await process(uprightImage: source)
-    }
-
-    /// Runs detection + correction on an image whose pixels are already upright.
+    /// Runs detection + correction on an image whose pixels are already upright, keeping the source and
+    /// detection for inspection. The share extension uses the leaner `processPage(fileURL:)`; this
+    /// variant backs the end-to-end tests.
     func process(uprightImage source: CGImage) async throws -> RectificationResult {
         guard let detection = await detectDocument(in: source) else {
             return RectificationResult(source: source, quad: nil, confidence: nil, output: source)
@@ -266,7 +253,7 @@ final class DocumentRectifier: @unchecked Sendable {
     ///
     /// The ImageIO thumbnail path does both jobs in one call. Applying the orientation here is what keeps
     /// Vision's coordinates and Core Image's pixels in the same frame; skipping it is how you get corners
-    /// that are rotated 90° from the page. (Used by the app; the share extension uses `loadForPage`,
+    /// that are rotated 90° from the page. (Used by the tests; the share extension uses `loadForPage`,
     /// which avoids the extra rotated buffer this path allocates.)
     func loadUpright(imageData: Data) throws -> CGImage {
         guard let source = CGImageSourceCreateWithData(imageData as CFData, nil) else {
@@ -323,7 +310,7 @@ final class DocumentRectifier: @unchecked Sendable {
         // Vision's document-segmentation model does not work in the iOS Simulator: it returns the same
         // bogus quad (a strip along the bottom of the frame, high confidence) for every input, while the
         // identical code is correct on device and on macOS. Classic rectangle detection is not a neural
-        // model and does work there, so the simulator uses it to keep test mode and tests meaningful.
+        // model and does work there, so the Simulator uses it to keep the share action and tests meaningful.
         raw = try? await detectWithRectangles(image, orientation: orientation)
         #else
         do {

@@ -37,28 +37,6 @@ struct CornerMappingTests {
         #expect(q.bottomLeft == CGPoint(x: 100, y: 230))
     }
 
-    @Test("Vision → SwiftUI flips y (top-left origin)")
-    func topLeftFlips() {
-        let q = visionQuad.inTopLeftSpace(size: CGSize(width: 300, height: 400))
-        #expect(isClose(q.topLeft, CGPoint(x: 30, y: 40)))
-        #expect(isClose(q.topRight, CGPoint(x: 240, y: 20)))
-        #expect(isClose(q.bottomRight, CGPoint(x: 270, y: 320)))
-        #expect(isClose(q.bottomLeft, CGPoint(x: 45, y: 360)))
-        // In a y-down space the visual top edge has the smaller y.
-        #expect(q.topLeft.y < q.bottomLeft.y)
-    }
-
-    @Test("The two pixel spaces agree: y_topLeft == height − y_coreImage")
-    func spacesAgree() {
-        let size = CGSize(width: 640, height: 480)
-        let ci = visionQuad.inCoreImageSpace(extent: CGRect(origin: .zero, size: size))
-        let ui = visionQuad.inTopLeftSpace(size: size)
-        for (a, b) in zip(ci.corners, ui.corners) {
-            #expect(abs(a.x - b.x) < 1e-9)
-            #expect(abs(a.y - (size.height - b.y)) < 1e-9)
-        }
-    }
-
     @Test("Corners of the unit square map to the image corners")
     func unitSquare() {
         let unit = DocumentQuad(topLeft: CGPoint(x: 0, y: 1), topRight: CGPoint(x: 1, y: 1),
@@ -244,23 +222,8 @@ struct EndToEndTests {
     }
 }
 
-// MARK: - Intent helpers
-
-@Suite("Intent")
-struct IntentTests {
-    @Test func outputFileName() {
-        #expect(RectifyDocumentIntent.outputName(
-            for: .init(data: Data(), filename: "IMG_1234.HEIC"), index: 0) == "IMG_1234 (Document).jpg")
-        #expect(RectifyDocumentIntent.outputName(
-            for: .init(data: Data(), filename: ""), index: 2) == "Document 3.jpg")
-    }
-}
-
 // MARK: - Fixtures
 
-private func isClose(_ a: CGPoint, _ b: CGPoint, tolerance: CGFloat = 1e-9) -> Bool {
-    abs(a.x - b.x) < tolerance && abs(a.y - b.y) < tolerance
-}
 
 private struct FixtureError: Error {}
 
