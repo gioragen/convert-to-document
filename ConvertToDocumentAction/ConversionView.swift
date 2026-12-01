@@ -6,7 +6,10 @@ final class ConversionModel {
         case preparing(total: Int)
         case converting(current: Int, total: Int)
         case ready(pages: Int)
-        case savingMarkup
+        /// Waiting on the Files save dialog. `title`/`note` explain why it opened.
+        case choosingDestination(title: String, note: String)
+        /// Written into the Settings folder.
+        case saved(folder: String, fileName: String)
         case failed(String)
     }
 
@@ -27,8 +30,8 @@ struct ConversionView: View {
                 .navigationTitle("Convert to Document")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
-                    // On failure the error view has its own Close button; one is enough.
-                    if !model.phase.isFailure {
+                    // The error and "Saved" views have their own button; one is enough.
+                    if !model.phase.hasOwnButton {
                         ToolbarItem(placement: .cancellationAction) {
                             Button("Cancel", action: dismiss)
                         }
@@ -39,6 +42,10 @@ struct ConversionView: View {
 
     @ViewBuilder private var content: some View {
         switch model.phase {
+        case .saved(let folder, let fileName):
+            SavedCard(folder: folder, fileName: fileName, done: dismiss)
+                .padding(.horizontal, 24)
+                .transition(.scale(scale: 0.96).combined(with: .opacity))
         case .failed(let message):
             ContentUnavailableView {
                 Label("Couldn't Make the PDF", systemImage: "exclamationmark.triangle")
@@ -52,6 +59,46 @@ struct ConversionView: View {
             ProgressCard(phase: model.phase)
                 .padding(.horizontal, 24)
         }
+    }
+}
+
+/// "Saved to <folder>" confirmation for Save directly + a chosen folder.
+private struct SavedCard: View {
+    let folder: String
+    let fileName: String
+    let done: () -> Void
+
+    var body: some View {
+        VStack(spacing: 18) {
+            Image(systemName: "checkmark")
+                .font(.system(size: 28, weight: .bold))
+                .foregroundStyle(.white)
+                .frame(width: 60, height: 60)
+                .background(Color.green.gradient, in: Circle())
+                .symbolEffect(.bounce, options: .nonRepeating)
+
+            VStack(spacing: 6) {
+                Text("Saved to \(folder)")
+                    .font(.headline)
+                    .multilineTextAlignment(.center)
+                Text(fileName)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
+            }
+
+            Button(action: done) {
+                Text("Done").frame(maxWidth: 200)
+            }
+            .buttonStyle(.borderedProminent)
+            .controlSize(.large)
+        }
+        .padding(28)
+        .frame(maxWidth: 360)
+        .background(Color(.secondarySystemGroupedBackground),
+                    in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -105,8 +152,8 @@ extension ConversionModel.Phase {
         case .converting(let current, let total) where total > 1: "Converting \(current) of \(total)…"
         case .converting: "Converting…"
         case .ready: "Opening your PDF…"
-        case .savingMarkup: "Save your marked-up PDF"
-        case .failed: ""
+        case .choosingDestination(let title, _): title
+        case .saved, .failed: ""
         }
     }
 
@@ -114,8 +161,8 @@ extension ConversionModel.Phase {
         switch self {
         case .preparing, .converting: "Finding each page and straightening it."
         case .ready(let pages): pages == 1 ? "Your 1-page PDF is ready." : "Your \(pages)-page PDF is ready."
-        case .savingMarkup: "Choose where to keep it, or cancel to discard the markup."
-        case .failed: ""
+        case .choosingDestination(_, let note): note
+        case .saved, .failed: ""
         }
     }
 
@@ -127,14 +174,16 @@ extension ConversionModel.Phase {
         return nil
     }
 
-    var isFailure: Bool {
-        if case .failed = self { return true }
-        return false
+    var hasOwnButton: Bool {
+        switch self {
+        case .failed, .saved: return true
+        default: return false
+        }
     }
 
     var isWaitingForUser: Bool {
         switch self {
-        case .ready, .savingMarkup: return true
+        case .ready, .choosingDestination: return true
         default: return false
         }
     }
@@ -143,6 +192,12 @@ extension ConversionModel.Phase {
 #Preview("Converting") {
     let model = ConversionModel()
     model.phase = .converting(current: 2, total: 5)
+    return ConversionView(model: model) {}
+}
+
+#Preview("Saved") {
+    let model = ConversionModel()
+    model.phase = .saved(folder: "Scans", fileName: "Scan 2026-12-01 at 15.04.pdf")
     return ConversionView(model: model) {}
 }
 

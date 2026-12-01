@@ -3,6 +3,8 @@ import SwiftUI
 /// The app's only screen: how to use the share action, a test bench for one photo, and the
 /// optional Shortcuts route.
 struct ContentView: View {
+    @State private var showingSettings = false
+
     var body: some View {
         NavigationStack {
             ScrollView {
@@ -21,6 +23,14 @@ struct ContentView: View {
             .background(Color(.systemGroupedBackground))
             .navigationTitle("Convert to Document")
             .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .primaryAction) {
+                    Button { showingSettings = true } label: {
+                        Label("Settings", systemImage: "gearshape")
+                    }
+                }
+            }
+            .sheet(isPresented: $showingSettings) { SettingsView() }
         }
     }
 }
@@ -62,7 +72,7 @@ private struct HowToUseCard: View {
         .init(id: 2, symbol: "square.and.arrow.up", title: "Share → **Convert to Document**",
               detail: "It's in the list of actions below the apps. Each photo becomes one straightened page."),
         .init(id: 3, symbol: "doc.richtext", title: "Check the PDF, then share or save",
-              detail: "It opens in the PDF viewer. Use **Share** to save to Files, print, mail or mark it up. It's named like **Scan 2026-12-01 at 15.04**."),
+              detail: "It opens in the PDF viewer. Use **Share** to save to Files, print, mail or mark it up. To skip the viewer or always save to one folder, tap the gear."),
     ]
 
     var body: some View {

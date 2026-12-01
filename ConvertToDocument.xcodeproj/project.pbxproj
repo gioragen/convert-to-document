@@ -9,6 +9,8 @@
 /* Begin PBXBuildFile section */
 		0C112D2BC5905D476C8EE492 /* DocumentRectifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15BB880A5252FDB93994E0CA /* DocumentRectifier.swift */; };
 		0D070512335B2EF4EFE0D40E /* ScanPDFWriterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56250CCDA0D33ACBFE2C2D6F /* ScanPDFWriterTests.swift */; };
+		1BBAFCB516D8E54DC8487622 /* ScanSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CEDF2D8EBCDDF2B2C7FB5A1 /* ScanSettings.swift */; };
+		1D80B50886E10E425F13A960 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB9EA4606C5E5149F4D33E2E /* SettingsView.swift */; };
 		52F3462F5877B9AEFCBD5573 /* ConversionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 737D588C2C48ED0AF09B87F2 /* ConversionView.swift */; };
 		60F6AD8AE70AAA4211C54019 /* ScanConverter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 602E53B9873090EF7022FDE4 /* ScanConverter.swift */; };
 		6D73384F376925C14F9282E0 /* ScanPDFWriter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96AB9D0F96005F5B063C4ADE /* ScanPDFWriter.swift */; };
@@ -17,7 +19,9 @@
 		833240589EFF582F4C044153 /* DocumentRectifierTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51C614BC80810E354E34900B /* DocumentRectifierTests.swift */; };
 		AA228931626403A15B9BDCA7 /* ScanPDFWriter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96AB9D0F96005F5B063C4ADE /* ScanPDFWriter.swift */; };
 		AA61FF53C64BD2942B7CE8E3 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = ED7C61D0D5EAB781EF447A7F /* Assets.xcassets */; };
+		B7B609C7F46C702885362B51 /* ScanSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CEDF2D8EBCDDF2B2C7FB5A1 /* ScanSettings.swift */; };
 		B816867BEC09C7A90D0A989D /* ConvertToDocumentAction.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 0B8B292571DC36F31360F917 /* ConvertToDocumentAction.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		B82E5DBE7041569F79C4EA0C /* ScanSettingsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A81BD59806930BBC645A88E9 /* ScanSettingsTests.swift */; };
 		DAB5999DE51953FC58520D7A /* ActionViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4303A36C2F4EB2EDAFC9AC84 /* ActionViewController.swift */; };
 		DB7B315E188CC468A0313572 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = ED7C61D0D5EAB781EF447A7F /* Assets.xcassets */; };
 		DDBDBAEFA471910B29754926 /* DocumentRectifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15BB880A5252FDB93994E0CA /* DocumentRectifier.swift */; };
@@ -63,6 +67,7 @@
 		0B8B292571DC36F31360F917 /* ConvertToDocumentAction.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = ConvertToDocumentAction.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		115EE51EA7F38935E87D0853 /* ConvertToDocumentShortcuts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConvertToDocumentShortcuts.swift; sourceTree = "<group>"; };
 		15BB880A5252FDB93994E0CA /* DocumentRectifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocumentRectifier.swift; sourceTree = "<group>"; };
+		1CEDF2D8EBCDDF2B2C7FB5A1 /* ScanSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanSettings.swift; sourceTree = "<group>"; };
 		365FABA52E136D79ED42CF32 /* ConvertToDocumentTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = ConvertToDocumentTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		4303A36C2F4EB2EDAFC9AC84 /* ActionViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActionViewController.swift; sourceTree = "<group>"; };
 		51C614BC80810E354E34900B /* DocumentRectifierTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocumentRectifierTests.swift; sourceTree = "<group>"; };
@@ -70,10 +75,14 @@
 		602E53B9873090EF7022FDE4 /* ScanConverter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanConverter.swift; sourceTree = "<group>"; };
 		6503129BA5A4EA46802BCA4D /* ConvertToDocument.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = ConvertToDocument.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		737D588C2C48ED0AF09B87F2 /* ConversionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConversionView.swift; sourceTree = "<group>"; };
+		95E9B4C381783E64981134BB /* ConvertToDocumentAction.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ConvertToDocumentAction.entitlements; sourceTree = "<group>"; };
 		96AB9D0F96005F5B063C4ADE /* ScanPDFWriter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanPDFWriter.swift; sourceTree = "<group>"; };
+		A81BD59806930BBC645A88E9 /* ScanSettingsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanSettingsTests.swift; sourceTree = "<group>"; };
+		AB9EA4606C5E5149F4D33E2E /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		B19C65E1824CBF39B9D0B7E3 /* RectifyDocumentIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RectifyDocumentIntent.swift; sourceTree = "<group>"; };
 		B6F66149855A5C90C5C9E124 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		ED7C61D0D5EAB781EF447A7F /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		EE70FAEEF2E3A5E459C1924D /* ConvertToDocument.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ConvertToDocument.entitlements; sourceTree = "<group>"; };
 		F6E5285F433CA0EC3BF82B5A /* TryItCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TryItCard.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -91,6 +100,7 @@
 		4ADF0D4F160C88D3C700F246 /* ConvertToDocument */ = {
 			isa = PBXGroup;
 			children = (
+				EE70FAEEF2E3A5E459C1924D /* ConvertToDocument.entitlements */,
 				7004B0CDED93D7FCFB0D9A91 /* App */,
 				5BFAF3D2E903FA81DA64EEA4 /* Intents */,
 			);
@@ -111,6 +121,7 @@
 			children = (
 				B6F66149855A5C90C5C9E124 /* ContentView.swift */,
 				0296BED91EC57403CAFDC8C6 /* ConvertToDocumentApp.swift */,
+				AB9EA4606C5E5149F4D33E2E /* SettingsView.swift */,
 				F6E5285F433CA0EC3BF82B5A /* TryItCard.swift */,
 			);
 			path = App;
@@ -122,6 +133,7 @@
 				ED7C61D0D5EAB781EF447A7F /* Assets.xcassets */,
 				15BB880A5252FDB93994E0CA /* DocumentRectifier.swift */,
 				96AB9D0F96005F5B063C4ADE /* ScanPDFWriter.swift */,
+				1CEDF2D8EBCDDF2B2C7FB5A1 /* ScanSettings.swift */,
 			);
 			path = Shared;
 			sourceTree = "<group>";
@@ -131,6 +143,7 @@
 			children = (
 				4303A36C2F4EB2EDAFC9AC84 /* ActionViewController.swift */,
 				737D588C2C48ED0AF09B87F2 /* ConversionView.swift */,
+				95E9B4C381783E64981134BB /* ConvertToDocumentAction.entitlements */,
 				0A07C4950E976BE421F9E244 /* Info.plist */,
 				602E53B9873090EF7022FDE4 /* ScanConverter.swift */,
 			);
@@ -153,6 +166,7 @@
 			children = (
 				51C614BC80810E354E34900B /* DocumentRectifierTests.swift */,
 				56250CCDA0D33ACBFE2C2D6F /* ScanPDFWriterTests.swift */,
+				A81BD59806930BBC645A88E9 /* ScanSettingsTests.swift */,
 			);
 			path = ConvertToDocumentTests;
 			sourceTree = "<group>";
@@ -290,6 +304,8 @@
 				0C112D2BC5905D476C8EE492 /* DocumentRectifier.swift in Sources */,
 				E4B82D9ABA62FD1EBA318F78 /* RectifyDocumentIntent.swift in Sources */,
 				6D73384F376925C14F9282E0 /* ScanPDFWriter.swift in Sources */,
+				1BBAFCB516D8E54DC8487622 /* ScanSettings.swift in Sources */,
+				1D80B50886E10E425F13A960 /* SettingsView.swift in Sources */,
 				E7592D12A1C44779F3C14C9F /* TryItCard.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -303,6 +319,7 @@
 				DDBDBAEFA471910B29754926 /* DocumentRectifier.swift in Sources */,
 				60F6AD8AE70AAA4211C54019 /* ScanConverter.swift in Sources */,
 				AA228931626403A15B9BDCA7 /* ScanPDFWriter.swift in Sources */,
+				B7B609C7F46C702885362B51 /* ScanSettings.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -312,6 +329,7 @@
 			files = (
 				833240589EFF582F4C044153 /* DocumentRectifierTests.swift in Sources */,
 				0D070512335B2EF4EFE0D40E /* ScanPDFWriterTests.swift in Sources */,
+				B82E5DBE7041569F79C4EA0C /* ScanSettingsTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -336,6 +354,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = ConvertToDocument/ConvertToDocument.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -390,7 +409,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 4;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = W5865W9Y8M;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -427,6 +446,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = ConvertToDocument/ConvertToDocument.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -481,7 +501,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 4;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = W5865W9Y8M;
 				ENABLE_NS_ASSERTIONS = NO;
@@ -512,6 +532,7 @@
 				APPLICATION_EXTENSION_API_ONLY = YES;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = ConvertToDocumentAction/ConvertToDocumentAction.entitlements;
 				INFOPLIST_FILE = ConvertToDocumentAction/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -549,6 +570,7 @@
 				APPLICATION_EXTENSION_API_ONLY = YES;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = ConvertToDocumentAction/ConvertToDocumentAction.entitlements;
 				INFOPLIST_FILE = ConvertToDocumentAction/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",

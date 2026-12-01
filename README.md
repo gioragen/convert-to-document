@@ -26,6 +26,32 @@ If **Convert to Document** isn't in the list, scroll to the bottom of the share 
 
 Photos where no page is found go into the PDF unchanged, so one bad shot never fails a whole batch.
 
+## Settings
+
+Open the app and tap the **gear** (top right). The share action follows these two settings:
+
+| | **Save to: Ask every time** (default) | **Save to: a folder you picked** |
+|---|---|---|
+| **Open in preview** (default) | Quick Look; save with Share → Save to Files. | Quick Look, plus a one-tap **Save to <folder>** button. Share still works. |
+| **Save directly** | No preview; the Files save dialog opens. | No preview, no dialog: the PDF is written into the folder, then **Saved to <folder>** shows with the file name and a Done button. |
+
+- If the chosen folder can't be reached (deleted, iCloud offline, access lost), an alert says so and the Files save dialog opens instead, so the PDF is never lost. Settings also shows a warning for a folder that can no longer be found.
+- If you rename or move the folder in Files, it is still found.
+- If a file with the same name already exists, the new one gets " 2", " 3"… added.
+- **Reset to Ask Every Time** forgets the folder.
+
+<p align="center">
+  <img src="docs/images/settings.jpg" width="200" alt="Settings: Open in preview, Save to Scans">
+  &nbsp;
+  <img src="docs/images/share-preview-quick-save.jpg" width="200" alt="Quick Look with a Save to Scans button">
+  &nbsp;
+  <img src="docs/images/share-saved-to-folder.jpg" width="200" alt="Saved to Scans confirmation">
+  &nbsp;
+  <img src="docs/images/share-folder-unreachable.jpg" width="200" alt="Alert: Couldn't save to Scans, choose a folder">
+</p>
+
+How it works: the app and the extension share the settings through an **App Group** (`group.dev.gyoza.converttodocument`, shared `UserDefaults`). The folder is stored as a **bookmark**, created in the app from the folder picker's security-scoped URL. The extension resolves the bookmark and writes with `startAccessingSecurityScopedResource` and `NSFileCoordinator`. The decision logic (`FinishAction.decide`) is a pure function with unit tests for all four combinations.
+
 ## Why an app at all
 
 iOS has no built-in way to do this to a photo you already took. Apple's document scanner (`VNDocumentCameraViewController`, and the Files "Scan Document" Shortcuts action) only works with the live camera and takes no image input. Shortcuts has no deskew or page-detection action, and apps can't create a Shortcut for you.
@@ -56,7 +82,7 @@ So the app is an install-and-forget host for an **Action Extension**: the share-
 
 - A Mac with **Xcode 16 or newer** (developed with Xcode 26.6).
 - An iPhone or iPad on **iOS 18 or newer**.
-- An Apple ID. A free one works, with a catch (see below).
+- A **paid Apple Developer Program** membership. The settings are shared through an App Group, and free (Personal Team) accounts can't use App Groups. Team `W5865W9Y8M` is a paid team: automatic signing registered the group, and its profiles are valid for a year.
 - Optional: [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`), only if you change `project.yml` or add/remove files.
 
 ### Install on your device
@@ -66,14 +92,12 @@ So the app is an install-and-forget host for an **Action Extension**: the share-
 3. Connect the device and select it as the run destination.
    On the device, turn on **Settings → Privacy & Security → Developer Mode** if asked (requires a restart).
 4. Press **Run** (⌘R). This installs the app and its share extension together.
-   With a free account, the first launch is blocked until you trust the certificate: **Settings → General → VPN & Device Management** → your Apple ID → **Trust**.
+   If the first launch is blocked, trust the developer certificate: **Settings → General → VPN & Device Management** → your Apple ID → **Trust**.
 5. Share a photo → **Convert to Document**.
 
-### Free Apple ID: 7-day expiry
+### Signing and expiry
 
-Apps signed with a free (Personal Team) Apple ID expire **7 days** after you install them. After that the app and its share action stop working. To fix it, connect the device and press **Run** in Xcode again.
-
-Free accounts are also limited to 3 sideloaded apps per device. A paid Apple Developer Program membership extends signing to 1 year.
+Development builds signed with a paid team stay installable for the life of the provisioning profile (1 year). With a **free Apple ID** the build fails, because free accounts can't use App Groups. Removing the App Group would make it build again, but the share action would then ignore the app's Settings. If you did that, installs would also expire after **7 days**, and free accounts are limited to 3 sideloaded apps per device.
 
 ### Build and test from the command line
 
