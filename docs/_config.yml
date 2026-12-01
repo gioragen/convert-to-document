@@ -1,0 +1,6 @@
+# GitHub Pages (served from main:/docs) — default theme.
+title: Convert to Document
+description: Turn photos of pages into a clean, flat PDF from the iOS share sheet.
+# The App Store screenshots and README images live here too; they are plain static files.
+exclude:
+  - appstore
