@@ -111,25 +111,43 @@ struct LoadingTests {
     @Test("EXIF orientation is applied: landscape pixels tagged 6 load as portrait")
     func appliesOrientation() throws {
         let data = try jpeg(solidImage(width: 400, height: 300), orientation: 6)
-        let image = try DocumentRectifier(maxPixelSize: 4096).loadUpright(imageData: data)
+        let image = try DocumentRectifier().loadUpright(imageData: data)
         #expect(image.width == 300)
         #expect(image.height == 400)
     }
 
-    @Test("Large images are downsampled to maxPixelSize on the long side")
+    @Test("Large images are halved until they fit maxPixelSize")
     func downsamples() throws {
         let data = try jpeg(solidImage(width: 2000, height: 1000), orientation: 1)
         let image = try DocumentRectifier(maxPixelSize: 512).loadUpright(imageData: data)
-        #expect(max(image.width, image.height) == 512)
-        #expect(image.width == 512)
+        #expect(image.width == 500)    // 2000 → 1000 → 500
+        #expect(image.height == 250)
+    }
+
+    @Test("Decode size is the long edge halved until it fits (cheap for JPEG/HEIC decoders)",
+          arguments: [(4032, 2016), (5712, 2856), (8064, 2016), (2556, 2556), (3000, 3000), (6000, 3000), (0, 1)])
+    func decodeLongEdge(source: Int, expected: Int) {
+        #expect(DocumentRectifier.decodeLongEdge(sourceLongEdge: source, maxPixelSize: 3000) == expected)
     }
 
     @Test("Small images are not upscaled")
     func noUpscale() throws {
         let data = try jpeg(solidImage(width: 200, height: 100), orientation: 1)
-        let image = try DocumentRectifier(maxPixelSize: 4096).loadUpright(imageData: data)
+        let image = try DocumentRectifier().loadUpright(imageData: data)
         #expect(image.width == 200)
         #expect(image.height == 100)
+    }
+
+    @Test("Subsample factor is the smallest power of two that fits",
+          arguments: [(4032, 2), (5712, 2), (8064, 4), (3000, 1), (2556, 1), (6001, 4)])
+    func subsampleFactor(source: Int, expected: Int) {
+        #expect(DocumentRectifier.subsampleFactor(sourceLongEdge: source, maxPixelSize: 3000) == expected)
+    }
+
+    @Test("Low memory headroom lowers the page size limit",
+          arguments: [(0, 3000), (200, 3000), (80, 3000), (79, 2048), (45, 2048), (44, 1500), (10, 1500)])
+    func memoryPolicy(availableMB: Int, expected: Int) {
+        #expect(DocumentRectifier.maxPixelSize(availableMemory: availableMB * 1_048_576) == expected)
     }
 
     @Test func rejectsNonImageData() {
@@ -167,6 +185,56 @@ struct EndToEndTests {
         #expect(jpeg.starts(with: [0xFF, 0xD8]))
     }
 
+    @Test("The share-extension path whitens grey paper (CIDocumentEnhancer at full precision)")
+    func pagePathWhitensPaper() async throws {
+        let size = CGSize(width: 1200, height: 1600)
+        let placed = DocumentQuad(topLeft: CGPoint(x: 220, y: 1380), topRight: CGPoint(x: 1000, y: 1430),
+                                  bottomRight: CGPoint(x: 1060, y: 260), bottomLeft: CGPoint(x: 160, y: 200))
+        let photo = try syntheticPhoto(size: size, page: placed, paper: 0.72)   // grey, like paper in dim light
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let file = dir.appendingPathComponent("photo.jpg")
+        try DocumentRectifier().jpegData(from: photo).write(to: file)
+
+        let page = try await DocumentRectifier(maxPixelSize: 3000).processPage(fileURL: file)
+        #expect(page.detectedDocument)
+        let source = try #require(CGImageSourceCreateWithData(page.jpeg as CFData, nil))
+        let output = try #require(CGImageSourceCreateImageAtIndex(source, 0, nil))
+        // Input paper is 0.72 × 255 ≈ 184. The enhancer should push it close to white.
+        #expect(try paperBrightness(output) > 235)
+    }
+
+    @Test("Page path: a sideways-stored photo (EXIF 6) is detected in the upright frame and comes out upright")
+    func pagePathHonoursOrientation() async throws {
+        let size = CGSize(width: 1200, height: 1600)
+        let placed = DocumentQuad(topLeft: CGPoint(x: 220, y: 1380), topRight: CGPoint(x: 1000, y: 1430),
+                                  bottomRight: CGPoint(x: 1060, y: 260), bottomLeft: CGPoint(x: 160, y: 200))
+        let upright = try syntheticPhoto(size: size, page: placed)
+        let reference = try await DocumentRectifier().process(uprightImage: upright)
+        try #require(reference.detectedDocument)
+
+        // Store it like an iPhone does: pixels rotated to landscape, EXIF orientation 6.
+        let stored = CIImage(cgImage: upright).oriented(.left)
+        let storedImage = try #require(CIContext().createCGImage(stored, from: stored.extent))
+        #expect(storedImage.width == 1600 && storedImage.height == 1200)
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let file = dir.appendingPathComponent("sideways.jpg")
+        try jpeg(storedImage, orientation: 6).write(to: file)
+
+        let page = try await DocumentRectifier().processPage(fileURL: file)
+        #expect(page.detectedDocument)
+        let source = try #require(CGImageSourceCreateWithData(page.jpeg as CFData, nil))
+        let output = try #require(CGImageSourceCreateImageAtIndex(source, 0, nil))
+        // Same page as the upright reference: portrait, same proportions (±3%).
+        #expect(output.height > output.width)
+        let aspect = Double(output.width) / Double(output.height)
+        let expected = Double(reference.output.width) / Double(reference.output.height)
+        #expect(abs(aspect - expected) / expected < 0.03, "aspect \(aspect) vs \(expected)")
+    }
+
     @Test("A photo with no page is passed through unchanged")
     func noDocumentPassesThrough() async throws {
         let blank = try solidImage(width: 800, height: 600, gray: 0.45)
@@ -196,6 +264,18 @@ private func isClose(_ a: CGPoint, _ b: CGPoint, tolerance: CGFloat = 1e-9) -> B
 
 private struct FixtureError: Error {}
 
+/// Mean brightness (0–255) of the image's top band, which is blank paper in the synthetic page.
+private func paperBrightness(_ image: CGImage) throws -> Double {
+    let ci = CIImage(cgImage: image)
+    let e = ci.extent
+    let band = CGRect(x: e.minX + e.width * 0.1, y: e.maxY - e.height * 0.08, width: e.width * 0.8, height: e.height * 0.05)
+    let average = ci.applyingFilter("CIAreaAverage", parameters: [kCIInputExtentKey: CIVector(cgRect: band)])
+    var px = [UInt8](repeating: 0, count: 4)
+    CIContext().render(average, toBitmap: &px, rowBytes: 4, bounds: CGRect(x: 0, y: 0, width: 1, height: 1),
+                       format: .RGBA8, colorSpace: CGColorSpace(name: CGColorSpace.sRGB)!)
+    return (Double(px[0]) + Double(px[1]) + Double(px[2])) / 3
+}
+
 private func solidImage(width: Int, height: Int, gray: CGFloat = 0.5) throws -> CGImage {
     guard let ctx = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
                               space: CGColorSpace(name: CGColorSpace.sRGB)!,
@@ -219,12 +299,12 @@ private func jpeg(_ image: CGImage, orientation: Int) throws -> Data {
 }
 
 /// A white "page" with dark text-like bars, perspective-warped onto a dark, slightly noisy desk.
-private func syntheticPhoto(size: CGSize, page: DocumentQuad) throws -> CGImage {
+private func syntheticPhoto(size: CGSize, page: DocumentQuad, paper: CGFloat = 0.98) throws -> CGImage {
     let pageSize = CGSize(width: 850, height: 1100)
     guard let pctx = CGContext(data: nil, width: Int(pageSize.width), height: Int(pageSize.height),
                                bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpace(name: CGColorSpace.sRGB)!,
                                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { throw FixtureError() }
-    pctx.setFillColor(CGColor(red: 0.98, green: 0.98, blue: 0.96, alpha: 1))
+    pctx.setFillColor(CGColor(red: paper, green: paper, blue: paper * 0.98, alpha: 1))
     pctx.fill(CGRect(origin: .zero, size: pageSize))
     pctx.setFillColor(CGColor(red: 0.15, green: 0.15, blue: 0.18, alpha: 1))
     pctx.fill(CGRect(x: 80, y: 960, width: 420, height: 50))

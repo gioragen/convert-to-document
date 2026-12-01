@@ -15,7 +15,7 @@ struct TryItCard: View {
     var body: some View {
         Card(title: "Try it on a photo", symbol: "photo.badge.checkmark") {
             VStack(alignment: .leading, spacing: 14) {
-                Text("Runs exactly what the Shortcuts action runs, so you can check that your page is found.")
+                Text("Runs the same page detection and straightening as the share action, so you can check that your page is found.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
 

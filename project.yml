@@ -2,7 +2,7 @@
 # After editing this file (or adding/removing source files), run:  xcodegen generate
 name: ConvertToDocument
 options:
-  bundleIdPrefix: com.example.converttodocument
+  bundleIdPrefix: dev.gyoza
   deploymentTarget:
     iOS: "18.0"
   createIntermediateGroups: true
@@ -11,10 +11,12 @@ options:
 settings:
   base:
     SWIFT_VERSION: "6.0"
-    MARKETING_VERSION: "1.0"
-    CURRENT_PROJECT_VERSION: "1"
-    # Leave empty: set your own team in Xcode (Signing & Capabilities) to install on a device.
-    DEVELOPMENT_TEAM: ""
+    MARKETING_VERSION: "1.1"
+    CURRENT_PROJECT_VERSION: "4"
+    # Signing: automatic, with this team. To build under your own Apple ID, change the team here
+    # (or in Xcode → Signing & Capabilities) and give all three bundle IDs your own prefix.
+    DEVELOPMENT_TEAM: W5865W9Y8M
+    CODE_SIGN_STYLE: Automatic
 
 targets:
   ConvertToDocument:
@@ -22,9 +24,16 @@ targets:
     platform: iOS
     sources:
       - path: ConvertToDocument
+      - path: Shared
+    dependencies:
+      - target: ConvertToDocumentAction   # embedded in PlugIns/
+    entitlements:
+      path: ConvertToDocument/ConvertToDocument.entitlements
+      properties:
+        com.apple.security.application-groups: [group.dev.gyoza.converttodocument]
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.example.converttodocument
+        PRODUCT_BUNDLE_IDENTIFIER: dev.gyoza.converttodocument
         PRODUCT_NAME: ConvertToDocument
         INFOPLIST_KEY_CFBundleDisplayName: Convert to Document
         GENERATE_INFOPLIST_FILE: YES
@@ -35,8 +44,42 @@ targets:
         TARGETED_DEVICE_FAMILY: "1,2"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
-        CODE_SIGN_STYLE: Automatic
         ENABLE_PREVIEWS: YES
+
+  # Share-sheet action: Photos/Files → Share → "Convert to Document" → PDF → Files save dialog.
+  ConvertToDocumentAction:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: ConvertToDocumentAction
+      - path: Shared
+    entitlements:
+      path: ConvertToDocumentAction/ConvertToDocumentAction.entitlements
+      properties:
+        com.apple.security.application-groups: [group.dev.gyoza.converttodocument]
+    info:
+      path: ConvertToDocumentAction/Info.plist
+      properties:
+        CFBundleDisplayName: Convert to Document
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.ui-services
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ActionViewController
+          NSExtensionAttributes:
+            # Images only, 1–20 per share. More than 20 and the action is not offered.
+            NSExtensionActivationRule:
+              NSExtensionActivationSupportsImageWithMaxCount: 20
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.gyoza.converttodocument.action
+        PRODUCT_NAME: ConvertToDocumentAction
+        TARGETED_DEVICE_FAMILY: "1,2"
+        # The share sheet's action row shows the extension's own icon, not the host app's.
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SKIP_INSTALL: YES
 
   ConvertToDocumentTests:
     type: bundle.unit-test
@@ -47,7 +90,7 @@ targets:
       - target: ConvertToDocument
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.example.converttodocument.tests
+        PRODUCT_BUNDLE_IDENTIFIER: dev.gyoza.converttodocument.tests
         GENERATE_INFOPLIST_FILE: YES
         TEST_HOST: "$(BUILT_PRODUCTS_DIR)/ConvertToDocument.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/ConvertToDocument"
         BUNDLE_LOADER: "$(TEST_HOST)"
@@ -57,6 +100,7 @@ schemes:
     build:
       targets:
         ConvertToDocument: all
+        ConvertToDocumentAction: all
         ConvertToDocumentTests: [test]
     test:
       targets:
